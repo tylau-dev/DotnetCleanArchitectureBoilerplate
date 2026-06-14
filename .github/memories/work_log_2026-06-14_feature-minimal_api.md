@@ -105,3 +105,83 @@ and `InvalidOrderStateException`.
 ## Ready to Proceed
 Yes — Minimal API layer (Result<T>, exception handling, Orders endpoints, API.Tests) is
 complete and verified.
+
+---
+
+# Session 9 — OpenAPI Documentation & Swagger UI
+
+## Session Goal
+Add OpenAPI/Swagger documentation that stays up to date as new endpoints are added, document
+the existing 6 Orders endpoints, and open the Swagger UI automatically on `dotnet run`.
+
+## Completed
+- `src/API/API.csproj` — added `Swashbuckle.AspNetCore.SwaggerUI` (v10.2.1).
+- `src/API/Program.cs`:
+  - `AddOpenApi(options => options.AddDocumentTransformer(...))` sets `OpenApiInfo` (Title =
+    "Order Management API", Version = "v1", Description). Note: `OpenApiInfo` is in namespace
+    `Microsoft.OpenApi` (not `Microsoft.OpenApi.Models`) in `Microsoft.OpenApi` v2.0.0.
+  - Inside the existing `app.Environment.IsDevelopment()` block (after `app.MapOpenApi()`):
+    `app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Order Management
+    API v1"));`
+- `src/API/Properties/launchSettings.json` — both `http`/`https` profiles now have
+  `"launchBrowser": true` and `"launchUrl": "swagger"`.
+- `src/API/Orders/OrderEndpoints.cs` — every endpoint now has `.WithSummary(...)`,
+  `.WithDescription(...)`, and `.Produces<T>(statusCode)` for each response shape:
+  - `CreateOrder`: 201 `Result<Guid>`, 400 `Result<object?>`
+  - `GetOrderById`: 200 `Result<OrderDto>`, 404 `Result<object?>`
+  - `AddOrderItem`/`PlaceOrder`/`ShipOrder`/`CancelOrder`: 200 `Result<object?>`, 400, 404, 409
+- `.github/user_preference.md` — added "OpenAPI / Swagger Documentation" subsection (under
+  Architecture & Design → API Layer) documenting the `AddOpenApi`/`MapOpenApi` +
+  `UseSwaggerUI` setup and the per-endpoint convention (`.WithName`/`.WithSummary`/
+  `.WithDescription`/`.Produces<T>`) that keeps `/openapi/v1.json` and Swagger UI accurate for
+  future endpoints without extra wiring.
+- `tests/API.Tests/OpenApi/OpenApiDocumentationTests.cs` — 2 new tests:
+  - `GET /openapi/v1.json` → 200, `application/json`, contains `/orders` and `/orders/{id}`
+    paths.
+  - `GET /swagger/index.html` → 200, `text/html`.
+- ADR-016 added (OpenAPI documentation + Swagger UI setup and convention).
+
+## Verification
+- `dotnet build`: 0 errors, 0 warnings (all 8 projects).
+- `dotnet test`: Domain.Tests 23/23, Application.Tests 38/38, Infrastructure.Tests 11/11,
+  API.Tests 17/17 — 89/89 total.
+- Manual run (`dotnet run --project src/API --launch-profile https`,
+  `ASPNETCORE_ENVIRONMENT=Development`):
+  - `GET /swagger/index.html` → 200.
+  - `GET /openapi/v1.json` → 200, `info.title` = "Order Management API", `info.description` set,
+    `/orders` POST has `summary`/`description`/`responses: [201, 400]`, `/orders/{id}` GET has
+    `responses: [200, 404]`.
+
+## Issue Encountered & Fixed
+- A stale `API` process from an earlier session was still holding ports 5238/7279, causing the
+  first manual run attempt to fail with "address already in use" and the curl checks to hit the
+  old binary (missing Swagger UI, default OpenAPI title). Killed the stale process (PID 56313)
+  and re-ran against the freshly built binary.
+
+## Follow-up: `dotnet run` did not auto-open Swagger
+- User reported that `cd src/API && dotnet run` did not automatically open/redirect to
+  `/swagger/index.html` as expected, despite `launchSettings.json`'s
+  `launchBrowser`/`launchUrl: "swagger"`. Confirmed: plain `dotnet run` from the CLI applies the
+  `ASPNETCORE_ENVIRONMENT`/`applicationUrl` from `launchSettings.json` but does not reliably
+  launch a browser (that's primarily an IDE/Visual Studio behavior).
+- Fix: added `app.MapGet("/", () =>
+  Results.Redirect("/swagger")).ExcludeFromDescription();` inside the `IsDevelopment()` block in
+  `src/API/Program.cs`, so `GET /` → 302 → `/swagger` → 301 → `/swagger/index.html`. Verified
+  manually: `curl -sL http://localhost:5238/` resolves to `/swagger/index.html` (200).
+- Added `Should_RedirectToSwagger_When_RequestingRoot` to
+  `tests/API.Tests/OpenApi/OpenApiDocumentationTests.cs` (uses
+  `factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false })` to
+  assert the 302 + `Location: /swagger`).
+- `dotnet build`: 0 errors, 0 warnings. `dotnet test`: 90/90 total (API.Tests 18/18).
+- ADR-016 updated with this addition and rationale.
+
+## Next Up
+- `docker-compose up -d` + `dotnet ef database update` (manual, not yet run) — enables
+  end-to-end manual testing against a real Postgres (carried over from Session 8).
+- ARCHITECTURE.md, CONTRIBUTING.md (carried over from Session 7/8).
+- Two remaining open `pending_decisions.md` items (IDE0290, CA1062) — non-blocking style
+  diagnostics (carried over).
+
+## Ready to Proceed
+Yes — OpenAPI documentation + Swagger UI is wired up, existing Orders endpoints are documented,
+and all 89 tests pass.

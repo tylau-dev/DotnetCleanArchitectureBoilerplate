@@ -73,6 +73,26 @@ Example: `CreateOrderCommand.cs` contains `CreateOrderCommand`, `CreateOrderVali
 unit. DTOs and mapping profiles are **not** part of this exception and remain one public type
 per file.
 
+### OpenAPI / Swagger Documentation
+The API layer uses `Microsoft.AspNetCore.OpenApi` (`AddOpenApi()` / `MapOpenApi()`) to generate
+`/openapi/v1.json` from minimal API endpoint metadata at runtime, plus
+`Swashbuckle.AspNetCore.SwaggerUI` (`UseSwaggerUI()`) to serve a Swagger UI at `/swagger` reading
+that document. Both are registered only when `app.Environment.IsDevelopment()`, and
+`launchSettings.json` opens `/swagger` automatically on `dotnet run`.
+
+Because the document is generated from endpoint metadata, **every minimal API endpoint must
+declare**:
+- `.WithName(...)` — unique operation ID
+- `.WithSummary(...)` — one-sentence summary
+- `.WithDescription(...)` — one-sentence description of behavior
+- `.Produces<T>(statusCode)` for every distinct response shape (success `Result<T>` and each
+  error `Result<object?>` status code the endpoint can return via `GlobalExceptionHandler`:
+  400 if the request has a validator, 404 if it operates on an existing aggregate, 409 if it's a
+  state-changing command)
+
+Following this convention keeps `/openapi/v1.json` and the Swagger UI accurate for new endpoints
+without any additional wiring.
+
 ### API Response Pattern
 All API responses use standardized `Result<T>` wrapper:
 ```csharp

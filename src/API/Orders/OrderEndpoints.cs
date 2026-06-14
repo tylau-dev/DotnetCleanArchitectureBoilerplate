@@ -26,22 +26,54 @@ public static class OrderEndpoints
         var group = app.MapGroup("/orders").WithTags("Orders");
 
         group.MapPost("/", CreateOrderAsync)
-            .WithName("CreateOrder");
+            .WithName("CreateOrder")
+            .WithSummary("Creates a new order.")
+            .WithDescription("Creates a new order for the specified customer and shipping address.")
+            .Produces<Result<Guid>>(StatusCodes.Status201Created)
+            .Produces<Result<object?>>(StatusCodes.Status400BadRequest);
 
         group.MapGet("/{id:guid}", GetOrderByIdAsync)
-            .WithName("GetOrderById");
+            .WithName("GetOrderById")
+            .WithSummary("Gets an order by ID.")
+            .WithDescription("Retrieves the order with the specified ID, including its line items.")
+            .Produces<Result<OrderDto>>(StatusCodes.Status200OK)
+            .Produces<Result<object?>>(StatusCodes.Status404NotFound);
 
         group.MapPost("/{id:guid}/items", AddOrderItemAsync)
-            .WithName("AddOrderItem");
+            .WithName("AddOrderItem")
+            .WithSummary("Adds an item to an order.")
+            .WithDescription("Adds a line item to the order with the specified ID.")
+            .Produces<Result<object?>>(StatusCodes.Status200OK)
+            .Produces<Result<object?>>(StatusCodes.Status400BadRequest)
+            .Produces<Result<object?>>(StatusCodes.Status404NotFound)
+            .Produces<Result<object?>>(StatusCodes.Status409Conflict);
 
         group.MapPost("/{id:guid}/place", PlaceOrderAsync)
-            .WithName("PlaceOrder");
+            .WithName("PlaceOrder")
+            .WithSummary("Places an order.")
+            .WithDescription("Transitions the order with the specified ID from Draft to Placed.")
+            .Produces<Result<object?>>(StatusCodes.Status200OK)
+            .Produces<Result<object?>>(StatusCodes.Status400BadRequest)
+            .Produces<Result<object?>>(StatusCodes.Status404NotFound)
+            .Produces<Result<object?>>(StatusCodes.Status409Conflict);
 
         group.MapPost("/{id:guid}/ship", ShipOrderAsync)
-            .WithName("ShipOrder");
+            .WithName("ShipOrder")
+            .WithSummary("Ships an order.")
+            .WithDescription("Transitions the order with the specified ID from Placed to Shipped.")
+            .Produces<Result<object?>>(StatusCodes.Status200OK)
+            .Produces<Result<object?>>(StatusCodes.Status400BadRequest)
+            .Produces<Result<object?>>(StatusCodes.Status404NotFound)
+            .Produces<Result<object?>>(StatusCodes.Status409Conflict);
 
         group.MapPost("/{id:guid}/cancel", CancelOrderAsync)
-            .WithName("CancelOrder");
+            .WithName("CancelOrder")
+            .WithSummary("Cancels an order.")
+            .WithDescription("Cancels the order with the specified ID.")
+            .Produces<Result<object?>>(StatusCodes.Status200OK)
+            .Produces<Result<object?>>(StatusCodes.Status400BadRequest)
+            .Produces<Result<object?>>(StatusCodes.Status404NotFound)
+            .Produces<Result<object?>>(StatusCodes.Status409Conflict);
 
         return app;
     }

@@ -405,6 +405,7 @@ Program.cs
  polly.core/8.6.5/lib/net8.0/Polly.Core.dll
  spectre.console.ansi/0.55.0/lib/net10.0/Spectre.Console.Ansi.dll
  spectre.console/0.55.0/lib/net10.0/Spectre.Console.dll
+ swashbuckle.aspnetcore.swaggerui/10.2.1/lib/net10.0/Swashbuckle.AspNetCore.SwaggerUI.dll
  weasel.core/9.1.2/lib/net10.0/Weasel.Core.dll
  weasel.postgresql/9.1.2/lib/net10.0/Weasel.Postgresql.dll
 
