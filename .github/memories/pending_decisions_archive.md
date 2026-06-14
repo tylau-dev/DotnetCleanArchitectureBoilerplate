@@ -33,3 +33,13 @@ unresolved — see `pending_decisions.md`; they are independent of this naming d
 ## Event Sourcing Strategy (RESOLVED - May 15, 2026)
 **Decision**: Use **Marten** with PostgreSQL for event sourcing with Docker Compose for local development.
 - See [ADR-005](adr/ADR-005-marten-event-sourcing.md) for full details.
+
+## API-Layer Mapping of `FluentValidation.ValidationException` and `NotFoundException` to `Result<T>` (RESOLVED - June 14, 2026)
+**Decision**: `API.Common.ExceptionHandling.GlobalExceptionHandler` (an `IExceptionHandler`,
+registered via `AddApiServices()` and activated via `app.UseExceptionHandler()`) maps
+`FluentValidation.ValidationException` → `Result<object?>.Failure(..., 400)` and
+`Application.Common.Exceptions.NotFoundException` → `Result<object?>.Failure(..., 404)`. The
+same handler additionally maps `Domain.Common.InvalidOrderStateException` → 409 (a case
+identified during this session that the original two pending items didn't cover) and any other
+exception → 500 with a generic message.
+- See [ADR-015](adr/ADR-015-api-layer-minimal-endpoints.md) for full details.

@@ -21,6 +21,7 @@ current task touches the area it covers.
 | [ADR-012](adr/ADR-012-service-extension-di-registration.md) | DI Registration via `Extensions/ServiceExtension.cs` Per Layer | Each layer's `Add<Layer>` DI extension lives in `src/<Layer>/Extensions/ServiceExtension.cs` | DI, all layers |
 | [ADR-013](adr/ADR-013-postgres-secrets-env.md) | Local PostgreSQL Secrets via `.env` (Docker Compose) | `docker-compose.yml` reads credentials from gitignored `.env` (`.env.example` template); no hardcoded fallback connection string | infrastructure, configuration/secrets |
 | [ADR-014](adr/ADR-014-order-cqrs-use-cases.md) | Order CQRS Use-Cases — One File Per Use Case, `NotFoundException`, Independent DTOs | One file per CQRS use case (Command/Query + Validator + Handler); `NotFoundException`; independent DTOs + AutoMapper profile; `init`-property records for AutoMapper `.ForMember` | application/Orders, CQRS, DTOs |
+| [ADR-015](adr/ADR-015-api-layer-minimal-endpoints.md) | API Layer — Minimal API Endpoints, `Result<T>`, Global Exception Handler | `Result<T>` + `ResultExtensions`; `GlobalExceptionHandler` maps `ValidationException`→400, `NotFoundException`→404, `InvalidOrderStateException`→409, else→500; `MapOrderEndpoints` (6 endpoints); `API.Tests` (WebApplicationFactory + fakes) | API, Orders endpoints, tests |
 
 ## Conventions referenced elsewhere
 The "CQRS Use-Case Files" convention (ADR-014) and the "DI Registration" convention (ADR-012)

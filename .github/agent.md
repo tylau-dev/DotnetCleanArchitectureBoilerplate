@@ -37,8 +37,12 @@ The agent operates within the `.NET Clean Code Boilerplate` workspace located at
 ## Memory System
 Memory in `.github/memories/` is split into a small **hot tier** (read every session) and a
 **cold tier** (read on demand, scoped to the current task). This keeps per-session context cost
-roughly constant as the project grows, instead of growing every session. Use
-`.github/prompts/plan-task.prompt.md` to drive this protocol when planning a new task.
+roughly constant as the project grows, instead of growing every session. This protocol is
+codified as a session-kickoff prompt, kept in sync in two places for two tools:
+- `.claude/commands/plan-task.md` — Claude Code: run `/plan-task <task description>`
+- `.github/prompts/plan-task.prompt.md` — VS Code Copilot Chat: run `/plan-task`
+
+If the protocol changes, update both files together.
 
 ### Hot Tier (read every session)
 - `current_state.md` - Current project state ONLY: last session's outcome + "Next Up". Kept

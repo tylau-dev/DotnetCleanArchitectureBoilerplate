@@ -4,7 +4,7 @@ _Hot tier — open items only. Resolved decisions are archived in `pending_decis
 (cold tier, not read by default)._
 
 ## Summary
-4 open items below; otherwise all major architectural decisions have been confirmed.
+2 open items below; otherwise all major architectural decisions have been confirmed.
 
 ---
 
@@ -31,31 +31,3 @@ CA1062 suggests validating that `next` (the `RequestHandlerDelegate<TResponse>` 
 is non-null, so adding a defensive null-check would contradict the "don't validate what can't
 happen" principle. This is a separate, unresolved decision on whether/how to suppress this
 diagnostic for these pipeline behaviors — not addressed in this session.
-
----
-
-## Open: API-Layer Mapping of `FluentValidation.ValidationException` to `Result<T>`
-
-**Raised**: June 10, 2026 (during Application/Infrastructure layer session, see ADR-010)
-
-`Application.Common.Behaviors.ValidationBehavior` throws
-`FluentValidation.ValidationException` when registered validators fail. Per ADR-002,
-API responses should use the `Result<T>` wrapper with appropriate `StatusCode` (400 for
-validation errors). No API-layer exception-handling middleware (e.g. an `IExceptionHandler`)
-currently catches `ValidationException` and maps it to a `Result<T>` 400 response — this is
-expected to be addressed when `src/API` endpoints and CQRS handlers are added.
-
----
-
-## Open: API-Layer Mapping of `Application.Common.Exceptions.NotFoundException` to `Result<T>` 404
-
-**Raised**: June 11, 2026 (during Order CQRS use-case session, see ADR-014)
-
-`AddOrderItemCommand`, `PlaceOrderCommand`, `ShipOrderCommand`, and `CancelOrderCommand`
-handlers throw `Application.Common.Exceptions.NotFoundException` when
-`IOrderRepository.GetByIdAsync` returns `null`. Per ADR-002, API responses should use the
-`Result<T>` wrapper with appropriate `StatusCode` (404 for not-found). No API-layer
-exception-handling middleware currently catches `NotFoundException` and maps it to a
-`Result<T>` 404 response — like the `ValidationException` → 400 mapping above, this is
-expected to be addressed together when `src/API` endpoints are added (likely the same
-`IExceptionHandler`/middleware handles both).
