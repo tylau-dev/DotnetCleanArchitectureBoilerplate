@@ -5,6 +5,7 @@ This file serves as an archive reference. Individual work sessions are documente
 - `work_log_2026-05-15_feature-prompt-initiation.md` - Prompt initialization and Marten decision session
 - `work_log_2026-05-15_readme-creation.md` - README creation session
 - `work_log_2026-05-16_build-configuration.md` - Build configuration (Directory.Build.props & .editorconfig)
+- `work_log_2026-06-15_docs-readme-coherence.md` - README coherence review and fixes
 
 For current work, refer to the most recent `work_log_[DATE]_[TOPIC].md` file.
 

@@ -15,7 +15,7 @@ This is a **technical boilerplate repository** designed to showcase industry bes
 - **Comprehensive Testing** - Unit and integration test examples demonstrating CQRS testing patterns
 - **Production-Ready Structure** - Standardized response handling, validation, logging, and error management
 - **Docker Integration** - Local development environment with Docker Compose (PostgreSQL included)
-- **Code Quality** - StyleCop and FxCop analysis for consistent code standards
+- **Code Quality** - Roslyn analyzers (`Microsoft.CodeAnalysis.NetAnalyzers`) and AsyncFixer for consistent code standards
 
 ## 🚀 Quick Start
 
@@ -68,7 +68,7 @@ DotnetCleanCodeBoilerplate/
 │   ├── Service.Infrastructure.Tests/ # Integration tests for persistence and event store
 │   └── Service.API.Tests/           # Integration tests for API endpoints
 ├── .github/
-│   ├── AGENT.md            # Agent identity and responsibilities
+│   ├── agent.md            # Agent identity and responsibilities
 │   ├── project.md          # Project context and decisions
 │   ├── user_preference.md  # Development standards and conventions
 │   ├── memories/           # Work logs and architectural decisions
@@ -113,7 +113,7 @@ DotnetCleanCodeBoilerplate/
 | Validation | FluentValidation | Business rule validation |
 | Mapping | AutoMapper | DTO ↔ Entity mapping |
 | Testing | xUnit + Moq | Unit and integration tests |
-| Analysis | StyleCop, FxCop | Code quality enforcement |
+| Analysis | Roslyn `NetAnalyzers`, AsyncFixer | Code quality enforcement |
 
 ## 💻 Usage Examples
 
@@ -123,7 +123,9 @@ DotnetCleanCodeBoilerplate/
 dotnet run --project src/Service.API
 ```
 
-The API will be available at `https://localhost:5001` or `http://localhost:5000`.
+The API will be available at `https://localhost:7279` or `http://localhost:5238`. In the
+Development environment, this also opens the Swagger UI at `/swagger`, which reads the
+OpenAPI document generated at `/openapi/v1.json`.
 
 ### Running Tests
 
@@ -153,17 +155,15 @@ For more detailed information, see:
 
 ## 🤝 Contributing
 
-We welcome contributions! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for:
-- Development setup instructions
-- Code style guidelines
-- Testing requirements
-- Pull request process
+We welcome contributions! A dedicated `CONTRIBUTING.md` is planned; in the meantime, please
+follow the development setup, code style, and testing conventions documented in
+[.github/user_preference.md](.github/user_preference.md) before opening a pull request.
 
 ## 📝 Development Standards
 
 This project enforces consistent code quality through:
 
-- **Code Style**: StyleCop and FxCop analysis
+- **Code Quality**: Roslyn analyzers (`Microsoft.CodeAnalysis.NetAnalyzers`) and AsyncFixer
 - **Naming**: PascalCase for public members, camelCase for private/locals
 - **Comments**: Self-documenting code with XML docs on public contracts only
 - **Testing**: Unit tests (domain logic) + integration tests (CQRS handlers)
@@ -175,18 +175,22 @@ See [.github/user_preference.md](.github/user_preference.md) for complete conven
 
 For issues or questions:
 
-1. **Check existing documentation** - Start with [ARCHITECTURE.md](ARCHITECTURE.md)
+1. **Check existing documentation** - A dedicated `ARCHITECTURE.md` is planned; in the meantime,
+   see the architectural decision records in [.github/memories](.github/memories)
 2. **Review test examples** - Look at test projects for usage patterns
 3. **Check GitHub Issues** - Search for similar issues
 4. **Reference code patterns** - Browse the Domain, Application, and Infrastructure layers
 
 ## 📋 License
 
-This project is provided as a reference boilerplate. See LICENSE file for details.
+This project is provided as a reference boilerplate. A `LICENSE` file is planned; until it is
+added, no specific license is granted.
 
 ## 👤 Maintainers
 
-This is a technical reference project maintained by the development team. For questions about architecture or design patterns, refer to [ARCHITECTURE.md](ARCHITECTURE.md) and the [.github/memories](.github/memories) directory for decision logs.
+This is a technical reference project maintained by the development team. For questions about
+architecture or design patterns, refer to the [.github/memories](.github/memories) directory
+for architectural decision records (a dedicated `ARCHITECTURE.md` is planned).
 
 ---
 
