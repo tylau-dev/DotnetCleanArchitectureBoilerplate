@@ -27,12 +27,14 @@ The agent operates within the `.NET Clean Code Boilerplate` workspace located at
     `work_log_*.md`) — see Memory System below
   - `prompts/` - Reusable AI prompts, including `plan-task.prompt.md` (session kickoff)
 - Source code layers (when created):
-  - `src/Domain/` - Domain layer (DDD entities, aggregates, value objects)
-  - `src/Application/` - Application layer (CQRS handlers, DTOs, services)
-  - `src/Infrastructure/` - Infrastructure layer (persistence, external services)
-  - `src/API/` - Minimal API layer (HTTP endpoints)
-  - `tests/Domain.Tests/` - Domain layer unit tests
-  - `tests/Application.Tests/` - Application layer integration tests
+  - `src/Service.Domain/` - Domain layer (DDD entities, aggregates, value objects)
+  - `src/Service.Application/` - Application layer (CQRS handlers, DTOs, services)
+  - `src/Service.Infrastructure/` - Infrastructure layer (persistence, external services)
+  - `src/Service.API/` - Minimal API layer (HTTP endpoints)
+  - `tests/Service.Domain.Tests/` - Domain layer unit tests
+  - `tests/Service.Application.Tests/` - Application layer integration tests
+  - `tests/Service.Infrastructure.Tests/` - Infrastructure layer integration tests
+  - `tests/Service.API.Tests/` - API layer integration tests
 
 ## Memory System
 Memory in `.github/memories/` is split into a small **hot tier** (read every session) and a

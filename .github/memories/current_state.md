@@ -3,58 +3,54 @@
 _Hot tier — reflects ONLY the current state. Overwritten each session, never appended to.
 Full session-by-session history lives in `work_log_*.md` (cold tier, not read by default)._
 
-**Last updated**: Session 9 (June 14, 2026) — branch `feature/minimal_api`
+**Last updated**: Session 10 (June 14, 2026) — branch `refacto/project_name`
 
-## Last Completed Work (Session 9 — OpenAPI Documentation & Swagger UI)
-- `src/API/API.csproj` — added `Swashbuckle.AspNetCore.SwaggerUI` v10.2.1
-- `src/API/Program.cs` — `AddOpenApi(options => options.AddDocumentTransformer(...))` sets
-  `OpenApiInfo` (Title "Order Management API", Version "v1", Description); `app.UseSwaggerUI(...)`
-  added inside `IsDevelopment()` block, pointing at `/openapi/v1.json`
-- `src/API/Properties/launchSettings.json` — `launchBrowser: true`, `launchUrl: "swagger"` for
-  both http/https profiles
-- `src/API/Orders/OrderEndpoints.cs` — all 6 endpoints now have `.WithSummary()`,
-  `.WithDescription()`, `.Produces<T>(statusCode)` for every response shape (success + 400/404/409
-  as applicable per ADR-016)
-- `.github/user_preference.md` — new "OpenAPI / Swagger Documentation" subsection: convention
-  that every endpoint declares `.WithName/.WithSummary/.WithDescription/.Produces<T>` so
-  `/openapi/v1.json` + Swagger UI stay accurate automatically
-- `tests/API.Tests/OpenApi/OpenApiDocumentationTests.cs` — 3 new tests (`/openapi/v1.json`,
-  `/swagger/index.html`, `GET /` → 302 redirect to `/swagger`)
-- `src/API/Program.cs` — `app.MapGet("/", () =>
-  Results.Redirect("/swagger")).ExcludeFromDescription();` added inside `IsDevelopment()`, since
-  plain `dotnet run` does not reliably honor `launchSettings.json`'s `launchBrowser`/`launchUrl`
-  (that's mainly an IDE behavior) — so the app's base URL now redirects to Swagger UI
-- ADR-016 added (see `architectural_decisions.md`)
-- `dotnet build`: 0 errors, 0 warnings. `dotnet test`: Domain.Tests 23/23, Application.Tests
-  38/38, Infrastructure.Tests 11/11, API.Tests 18/18 (90/90 total). Manually verified
-  `/swagger/index.html` (200), `/openapi/v1.json` (200, custom title/description, documented
-  Orders paths), and `GET /` → redirects to `/swagger/index.html` (200) via
-  `dotnet run --project src/API`.
+## Last Completed Work (Session 10 — "Service." Project Naming Prefix + Using-Directive Formatting)
+- All 8 projects renamed with a `Service.` prefix — directories, `.csproj` files, C#
+  namespaces/usings, `.slnx`, `ProjectReference`s, `InternalsVisibleTo`, EF migration snapshot
+  entity-name strings, and docs (`README.md`, `agent.md`, `user_preference.md`) all updated. See
+  ADR-017 for the full mapping and rationale.
+- `.gitignore` — added `*.lscache`; stale tracked OmniSharp cache files removed.
+- `.editorconfig` — added `dotnet_sort_system_directives_first = true` /
+  `dotnet_separate_import_directive_groups = false` (alphabetical `using` ordering) and
+  `dotnet_diagnostic.IDE0005.severity = warning` (unused usings now build warnings).
+- `Directory.Build.props` — added `<GenerateDocumentationFile>true</GenerateDocumentationFile>`
+  (required for IDE0005 to surface on build); suppressed the resulting `CS1591` via
+  `.editorconfig` since XML comments are only required on public contracts (per
+  `user_preference.md`).
+- Fixed the 2 real unused-using findings (`Service.API/Common/Extensions/ResultExtensions.cs`,
+  `Service.Infrastructure/Persistence/Migrations/20260610181722_InitialCreate.cs`) and 1
+  `CS1574` (unresolved `cref` to `WebApplicationFactory<TEntryPoint>` in `Program.cs`, now plain
+  `<c>` text instead of `<see cref>`).
+- Ran `dotnet format` across the solution to apply alphabetical `using` ordering to all existing
+  files.
+- `dotnet build`: 0 errors, 0 warnings. `dotnet test`: 90/90 passing. `dotnet ef migrations
+  has-pending-model-changes`: no pending changes.
 
 ## Project Structure (Current)
 ```
 src/
-├── API/
+├── Service.API/
 │   ├── Common/{Models,Extensions,Logging,ExceptionHandling}
 │   ├── Extensions/ServiceExtension.cs (AddApiServices)
 │   ├── Orders/{Requests,OrderEndpoints.cs}  (OpenAPI-documented, ADR-016)
 │   └── Program.cs (AddApplication + AddInfrastructure + AddApiServices, AddOpenApi w/
 │       document transformer, MapOpenApi + UseSwaggerUI in Development, MapOrderEndpoints)
-├── Application/
+├── Service.Application/
 │   ├── Common/{Behaviors,Logging,Messaging,Exceptions}
 │   ├── Orders/{Commands,Queries,Dtos,Mappings}
 │   └── Extensions/ServiceExtension.cs (AddApplication, ADR-012)
-├── Domain/        (Order Management aggregate)
-└── Infrastructure/
+├── Service.Domain/        (Order Management aggregate)
+└── Service.Infrastructure/
     ├── Common/Logging/
     ├── EventStore/ (Marten)
     ├── Extensions/ServiceExtension.cs (AddInfrastructure, ADR-012)
     └── Persistence/ (EF Core: Configurations, Migrations, Repositories)
 tests/
-├── API.Tests/           (18 tests, WebApplicationFactory + fakes + OpenApi tests)
-├── Application.Tests/   (38 tests)
-├── Domain.Tests/         (23 tests)
-└── Infrastructure.Tests/ (11 tests)
+├── Service.API.Tests/           (18 tests, WebApplicationFactory + fakes + OpenApi tests)
+├── Service.Application.Tests/   (38 tests)
+├── Service.Domain.Tests/         (23 tests)
+└── Service.Infrastructure.Tests/ (11 tests)
 ```
 
 ## Next Up
@@ -65,5 +61,4 @@ tests/
   diagnostics
 
 ## Ready to Proceed
-Yes — OpenAPI documentation + Swagger UI is wired up, existing Orders endpoints are documented,
-and all 89 tests pass.
+Yes — all projects renamed to the `Service.*` convention, build is clean, and all 90 tests pass.

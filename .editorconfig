@@ -942,6 +942,17 @@ dotnet_naming_style.camel_case.required_suffix =
 dotnet_naming_style.camel_case.word_separator =
 dotnet_naming_style.camel_case.capitalization = camel_case
 
+# Using directive preferences
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+
+# IDE0005: Remove unnecessary import
+dotnet_diagnostic.IDE0005.severity = warning
+
+# CS1591: Missing XML comment for publicly visible type or member
+# (XML comments are required on public contracts only, not everywhere - see user_preference.md)
+dotnet_diagnostic.CS1591.severity = none
+
 # .NET Code Style Rules
 dotnet_style_qualification_for_field = false:suggestion
 dotnet_style_qualification_for_property = false:suggestion

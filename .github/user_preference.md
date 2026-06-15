@@ -50,7 +50,7 @@
   `AddInfrastructure`).
 - The method lives in `src/<Layer>/Extensions/ServiceExtension.cs`, in a static class named
   `ServiceExtension`, namespace `<Layer>.Extensions`.
-- The composition root (`src/API/Program.cs`) calls each layer's extension method.
+- The composition root (`src/Service.API/Program.cs`) calls each layer's extension method.
 
 ### CQRS Pattern
 - **Commands**: Modify state; return success/failure
@@ -61,7 +61,7 @@
 
 ### CQRS Use-Case Files (exception to "one public class per file")
 Each CQRS use case (command or query) is implemented in a single file named
-`<UseCase><Command|Query>.cs` under `src/Application/<BoundedContext>/Commands|Queries/`,
+`<UseCase><Command|Query>.cs` under `src/Service.Application/<BoundedContext>/Commands|Queries/`,
 containing exactly three public types:
 - `<UseCase>Command` / `<UseCase>Query` — the MediatR request record (`ICommand`,
   `ICommand<TResponse>`, or `IQuery<TResponse>`)
@@ -111,7 +111,7 @@ public class Result<T>
 
 ## Testing Strategy
 
-### Unit Tests (Domain.Tests)
+### Unit Tests (Service.Domain.Tests)
 - **Focus**: Domain logic, aggregates, entities, value objects
 - **Framework**: xUnit + Moq
 - **Coverage Target**: Core business logic (80%+)
@@ -119,7 +119,7 @@ public class Result<T>
 - **Arrange-Act-Assert**: Clear test structure
 - **No Database**: In-memory or mocked dependencies
 
-### Integration Tests (Application.Tests)
+### Integration Tests (Service.Application.Tests)
 - **Focus**: CQRS handlers, application services, domain event propagation
 - **Framework**: xUnit with test fixtures and in-memory database
 - **Coverage Target**: Happy paths and error scenarios
@@ -127,7 +127,7 @@ public class Result<T>
 - **Event Verification**: Confirm domain events are raised and propagated
 
 ### Test Organization
-- Mirror source structure: `tests/[Layer].Tests/` matches `src/[Layer]/`
+- Mirror source structure: `tests/Service.[Layer].Tests/` matches `src/Service.[Layer]/`
 - Fixtures: Reusable test data builders and database setup
 - Helper Methods: Common assertions and setup logic
 

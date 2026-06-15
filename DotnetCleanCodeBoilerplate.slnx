@@ -1,14 +1,14 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/API/API.csproj" />
-    <Project Path="src/Application/Application.csproj" />
-    <Project Path="src/Domain/Domain.csproj" />
-    <Project Path="src/Infrastructure/Infrastructure.csproj" />
+    <Project Path="src/Service.API/Service.API.csproj" />
+    <Project Path="src/Service.Application/Service.Application.csproj" />
+    <Project Path="src/Service.Domain/Service.Domain.csproj" />
+    <Project Path="src/Service.Infrastructure/Service.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/API.Tests/API.Tests.csproj" />
-    <Project Path="tests/Application.Tests/Application.Tests.csproj" />
-    <Project Path="tests/Domain.Tests/Domain.Tests.csproj" />
-    <Project Path="tests/Infrastructure.Tests/Infrastructure.Tests.csproj" />
+    <Project Path="tests/Service.API.Tests/Service.API.Tests.csproj" />
+    <Project Path="tests/Service.Application.Tests/Service.Application.Tests.csproj" />
+    <Project Path="tests/Service.Domain.Tests/Service.Domain.Tests.csproj" />
+    <Project Path="tests/Service.Infrastructure.Tests/Service.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>

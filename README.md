@@ -58,13 +58,15 @@ This is a **technical boilerplate repository** designed to showcase industry bes
 ```
 DotnetCleanCodeBoilerplate/
 ├── src/
-│   ├── Domain/              # Domain layer - core business logic, entities, aggregates
-│   ├── Application/         # Application layer - CQRS handlers, DTOs, use cases
-│   ├── Infrastructure/      # Infrastructure layer - persistence, event store, DI setup
-│   └── API/                 # API layer - HTTP endpoints, minimal API
+│   ├── Service.Domain/              # Domain layer - core business logic, entities, aggregates
+│   ├── Service.Application/         # Application layer - CQRS handlers, DTOs, use cases
+│   ├── Service.Infrastructure/      # Infrastructure layer - persistence, event store, DI setup
+│   └── Service.API/                 # API layer - HTTP endpoints, minimal API
 ├── tests/
-│   ├── Domain.Tests/        # Unit tests for domain logic
-│   └── Application.Tests/   # Integration tests for CQRS handlers
+│   ├── Service.Domain.Tests/        # Unit tests for domain logic
+│   ├── Service.Application.Tests/   # Integration tests for CQRS handlers
+│   ├── Service.Infrastructure.Tests/ # Integration tests for persistence and event store
+│   └── Service.API.Tests/           # Integration tests for API endpoints
 ├── .github/
 │   ├── AGENT.md            # Agent identity and responsibilities
 │   ├── project.md          # Project context and decisions
@@ -118,7 +120,7 @@ DotnetCleanCodeBoilerplate/
 ### Running the Application
 
 ```bash
-dotnet run --project src/API
+dotnet run --project src/Service.API
 ```
 
 The API will be available at `https://localhost:5001` or `http://localhost:5000`.
@@ -130,7 +132,7 @@ The API will be available at `https://localhost:5001` or `http://localhost:5000`
 dotnet test
 
 # Run specific project tests
-dotnet test tests/Domain.Tests
+dotnet test tests/Service.Domain.Tests
 
 # Run with coverage
 dotnet test /p:CollectCoverage=true

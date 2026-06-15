@@ -29,6 +29,9 @@ bld/
 *.DotSettings.user
 _ReSharper*/
 
+# OmniSharp / Roslyn language server cache
+*.lscache
+
 # IDE
 .DS_Store
 *.swp
