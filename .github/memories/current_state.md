@@ -3,23 +3,16 @@
 _Hot tier — reflects ONLY the current state. Overwritten each session, never appended to.
 Full session-by-session history lives in `work_log_*.md` (cold tier, not read by default)._
 
-**Last updated**: Session 11 (June 15, 2026) — branch `docs/readme-coherence`
+**Last updated**: Session 12 (June 21, 2026) — branch `feature/get-orders-pagination`
 
-## Last Completed Work (Session 11 — "README Coherence Review")
-- Reviewed `README.md` for accuracy against `agent.md`, `user_preference.md`,
-  `Directory.Build.props`, and `src/Service.API/Properties/launchSettings.json`. Fixed:
-  - `.github/AGENT.md` → `.github/agent.md` (casing, broken on case-sensitive filesystems)
-  - "StyleCop and FxCop analysis" (3 occurrences) → "Roslyn analyzers
-    (`Microsoft.CodeAnalysis.NetAnalyzers`) and AsyncFixer" to match the actual configured
-    analyzers
-  - App URLs `https://localhost:5001`/`http://localhost:5000` → actual
-    `https://localhost:7279`/`http://localhost:5238` from `launchSettings.json`; added a note
-    that `/swagger` (Swagger UI) and `/openapi/v1.json` (OpenAPI doc) are available in
-    Development (ADR-016)
-  - Softened dangling links to non-existent `CONTRIBUTING.md`, `ARCHITECTURE.md`, `LICENSE`
-    (Contributing, Support & Help, License, Maintainers sections) to note these files are
-    planned rather than implying they exist
-- No code changes; no build/test run needed (README-only).
+## Last Completed Work (Session 12 — "GET /orders with pagination")
+- Added `GET /orders` endpoint with pagination (`page`, `pageSize` query-string params, defaults 1/10, max pageSize=100)
+- New `PagedResultDto<T>` in `Service.Application/Common/Dtos/`
+- Extended `IOrderRepository.GetAllAsync` (tuple return) + implemented in `OrderRepository`
+- `GetOrdersQuery` / `GetOrdersValidator` / `GetOrdersHandler` in one file (ADR-014 convention)
+- `FakeOrderRepository.GetAllAsync` implemented for API integration tests
+- `OrderConfiguration.CreatedAtUtc` now converts `DateTimeOffset` → `long` (UTC ticks) for SQLite ORDER BY compatibility while remaining lossless on PostgreSQL
+- All tests green: Domain.Tests 23, Application.Tests 44, Infrastructure.Tests 13, API.Tests 23
 
 ## Project Structure (Current)
 ```
@@ -27,33 +20,29 @@ src/
 ├── Service.API/
 │   ├── Common/{Models,Extensions,Logging,ExceptionHandling}
 │   ├── Extensions/ServiceExtension.cs (AddApiServices)
-│   ├── Orders/{Requests,OrderEndpoints.cs}  (OpenAPI-documented, ADR-016)
-│   └── Program.cs (AddApplication + AddInfrastructure + AddApiServices, AddOpenApi w/
-│       document transformer, MapOpenApi + UseSwaggerUI in Development, MapOrderEndpoints)
+│   ├── Orders/{Requests,OrderEndpoints.cs}  (GET /orders + GET /{id} + 5 command endpoints)
+│   └── Program.cs
 ├── Service.Application/
-│   ├── Common/{Behaviors,Logging,Messaging,Exceptions}
-│   ├── Orders/{Commands,Queries,Dtos,Mappings}
-│   └── Extensions/ServiceExtension.cs (AddApplication, ADR-012)
-├── Service.Domain/        (Order Management aggregate)
+│   ├── Common/{Behaviors,Logging,Messaging,Exceptions,Dtos/PagedResultDto.cs}
+│   ├── Orders/{Commands,Queries/GetOrdersQuery.cs+GetOrderByIdQuery.cs,Dtos,Mappings}
+│   └── Extensions/ServiceExtension.cs (AddApplication)
+├── Service.Domain/        (Order aggregate; IOrderRepository now includes GetAllAsync)
 └── Service.Infrastructure/
     ├── Common/Logging/
     ├── EventStore/ (Marten)
-    ├── Extensions/ServiceExtension.cs (AddInfrastructure, ADR-012)
-    └── Persistence/ (EF Core: Configurations, Migrations, Repositories)
+    ├── Extensions/ServiceExtension.cs (AddInfrastructure)
+    └── Persistence/ (EF Core: Configurations, Migrations, Repositories/OrderRepository)
 tests/
-├── Service.API.Tests/           (18 tests, WebApplicationFactory + fakes + OpenApi tests)
-├── Service.Application.Tests/   (38 tests)
+├── Service.API.Tests/           (23 tests, incl. GetOrders endpoint tests)
+├── Service.Application.Tests/   (44 tests, incl. GetOrdersHandler + GetOrdersValidator)
 ├── Service.Domain.Tests/         (23 tests)
-└── Service.Infrastructure.Tests/ (11 tests)
+└── Service.Infrastructure.Tests/ (13 tests, incl. GetAllAsync repository tests)
 ```
 
 ## Next Up
-- `docker-compose up -d` + `dotnet ef database update` (manual, not yet run) — enables
-  end-to-end manual testing against a real Postgres
-- `ARCHITECTURE.md`, `CONTRIBUTING.md`, `LICENSE` — README now references these as "planned";
-  creating them is still outstanding
-- Two remaining open `pending_decisions.md` items (IDE0290, CA1062) — non-blocking style
-  diagnostics
+- `docker-compose up -d` + `dotnet ef database update` — enables end-to-end manual testing against real Postgres
+- `ARCHITECTURE.md`, `CONTRIBUTING.md`, `LICENSE` — README references these as "planned"
+- Two remaining open `pending_decisions.md` items (IDE0290, CA1062) — non-blocking style diagnostics
 
 ## Ready to Proceed
-Yes — README.md is now accurate; no build/test impact (docs-only change).
+Yes — GET /orders pagination complete; build 0 warnings, all 103 tests green.

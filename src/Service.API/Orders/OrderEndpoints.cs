@@ -2,6 +2,7 @@ using MediatR;
 using Service.API.Common.Extensions;
 using Service.API.Common.Models;
 using Service.API.Orders.Requests;
+using Service.Application.Common.Dtos;
 using Service.Application.Orders.Commands;
 using Service.Application.Orders.Dtos;
 using Service.Application.Orders.Queries;
@@ -27,6 +28,13 @@ public static class OrderEndpoints
             .WithSummary("Creates a new order.")
             .WithDescription("Creates a new order for the specified customer and shipping address.")
             .Produces<Result<Guid>>(StatusCodes.Status201Created)
+            .Produces<Result<object?>>(StatusCodes.Status400BadRequest);
+
+        group.MapGet("/", GetOrdersAsync)
+            .WithName("GetOrders")
+            .WithSummary("Gets all orders.")
+            .WithDescription("Retrieves a paginated list of all orders, ordered by creation date.")
+            .Produces<Result<PagedResultDto<OrderDto>>>(StatusCodes.Status200OK)
             .Produces<Result<object?>>(StatusCodes.Status400BadRequest);
 
         group.MapGet("/{id:guid}", GetOrderByIdAsync)
@@ -87,6 +95,18 @@ public static class OrderEndpoints
         var result = Result<Guid>.Ok(orderId, StatusCodes.Status201Created);
 
         return Results.Created($"/orders/{orderId}", result);
+    }
+
+    private static async Task<IResult> GetOrdersAsync(
+        ISender sender,
+        CancellationToken cancellationToken,
+        int page = 1,
+        int pageSize = 10)
+    {
+        var pagedResult = await sender.Send(
+            new GetOrdersQuery(page, pageSize), cancellationToken).ConfigureAwait(false);
+
+        return Result<PagedResultDto<OrderDto>>.Ok(pagedResult).ToHttpResult();
     }
 
     private static async Task<IResult> GetOrderByIdAsync(

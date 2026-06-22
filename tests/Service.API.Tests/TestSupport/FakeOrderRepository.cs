@@ -27,4 +27,13 @@ public sealed class FakeOrderRepository : IOrderRepository
     /// <inheritdoc />
     public Task<bool> ExistsAsync(OrderId id, CancellationToken cancellationToken = default) =>
         Task.FromResult(orders.ContainsKey(id.Value));
+
+    /// <inheritdoc />
+    public Task<(IReadOnlyList<Order> Items, int TotalCount)> GetAllAsync(
+        int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        var all = orders.Values.OrderBy(o => o.CreatedAtUtc).ToList();
+        var items = (IReadOnlyList<Order>)all.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+        return Task.FromResult((items, all.Count));
+    }
 }

@@ -33,4 +33,19 @@ public sealed class OrderRepository : IOrderRepository
     /// <inheritdoc />
     public Task<bool> ExistsAsync(OrderId id, CancellationToken cancellationToken = default)
         => dbContext.Orders.AnyAsync(order => order.Id == id, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<(IReadOnlyList<Order> Items, int TotalCount)> GetAllAsync(
+        int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        var totalCount = await dbContext.Orders.CountAsync(cancellationToken).ConfigureAwait(false);
+        var items = await dbContext.Orders
+            .Include(order => order.Items)
+            .OrderBy(order => order.CreatedAtUtc)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        return (items, totalCount);
+    }
 }

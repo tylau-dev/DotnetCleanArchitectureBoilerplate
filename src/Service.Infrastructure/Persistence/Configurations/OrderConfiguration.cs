@@ -30,6 +30,9 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             .IsRequired();
 
         builder.Property(order => order.CreatedAtUtc)
+            .HasConversion(
+                dto => dto.UtcTicks,
+                ticks => new DateTimeOffset(ticks, TimeSpan.Zero))
             .IsRequired();
 
         builder.OwnsOne(order => order.ShippingAddress, address =>

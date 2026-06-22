@@ -29,4 +29,13 @@ public interface IOrderRepository
     /// <param name="cancellationToken">A token to observe for cancellation requests.</param>
     /// <returns><see langword="true"/> if an order with the given identifier exists; otherwise, <see langword="false"/>.</returns>
     Task<bool> ExistsAsync(OrderId id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retrieves a paginated page of orders ordered by creation date ascending.
+    /// </summary>
+    /// <param name="page">1-based page number.</param>
+    /// <param name="pageSize">Maximum number of items to return.</param>
+    /// <param name="cancellationToken">A token to observe for cancellation requests.</param>
+    /// <returns>The items on the requested page and the total order count.</returns>
+    Task<(IReadOnlyList<Order> Items, int TotalCount)> GetAllAsync(int page, int pageSize, CancellationToken cancellationToken = default);
 }
